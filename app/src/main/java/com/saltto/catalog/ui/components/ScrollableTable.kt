@@ -1,6 +1,5 @@
 package com.saltto.catalog.ui.components
 
-import android.widget.Toast
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -12,21 +11,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+
 
 @Composable
 fun TableHeader(
@@ -64,31 +58,10 @@ fun TableContent(
 
     LazyColumn(modifier = modifier.fillMaxSize()) {
         items(data) { row ->
-            Row(modifier = Modifier.horizontalScroll(scrollState)) {
-                IconButton(
-                    modifier = Modifier
-                        .width(54.dp)
-                        .padding(4.dp),
-                    onClick = {
-                        Toast.makeText(context, "Elemento ${row.get(0)} editado", Toast.LENGTH_SHORT).show()
-                    }) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = "Editar"
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .width(54.dp)
-                        .padding(4.dp),
-                    onClick = {
-                        Toast.makeText(context, "Elemento ${row.get(0)} eliminado", Toast.LENGTH_SHORT).show()
-                    }) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Eliminar"
-                    )
-                }
+            Row(modifier = Modifier.horizontalScroll(scrollState),
+                verticalAlignment = Alignment.CenterVertically) {
+                EditButton(row)
+                DeleteButton(row)
                 row.forEach { cell ->
                     Text(
                         text = cell,

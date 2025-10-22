@@ -1,5 +1,7 @@
 package com.saltto.catalog
 
+import android.content.Context
+import android.database.Cursor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,10 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.database.getStringOrNull
 import com.saltto.catalog.ui.theme.CatalogTheme
 import com.saltto.catalog.ui.components.ScrollableTable
 
@@ -51,17 +55,35 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun mainUI(modifier: Modifier = Modifier){
-    val headers = listOf("", "ID", "Name", "Age", "City", "Country", "Status")
-    val data = List(25) { index ->
-        listOf(
-            (index + 1).toString(),
-            "User $index",
-            (20 + index).toString(),
-            "City $index",
-            "Country $index",
-            if (index % 2 == 0) "Active" else "Inactive"
-        )
+fun mainUI(modifier: Modifier = Modifier,){
+    val context = LocalContext.current
+    val aux = AuxSQLite(context)
+    val db = aux.readableDatabase
+    val query = "SELECT * FROM PRODUCTO LIMIT 1"
+    val cursor: Cursor = db.rawQuery(query, null)
+//    var dato = ""
+//    while(cursor.moveToNext()){
+//        dato = cursor.getString(1)
+//    }
+
+    val headers = listOf("", "ID", "Nombre", "Precio", "Descripcion")
+    val data = mutableListOf<List<String>>()
+    if (cursor.moveToFirst()) {
+        do {
+            val row = listOf(
+                if (cursor.getStringOrNull(0) == null)
+                    ""
+                else
+                    cursor.getString(0),
+                cursor.getString(1),
+                cursor.getString(2),
+                if (cursor.getStringOrNull(3) == null)
+                    ""
+                else
+                    cursor.getString(3)
+            )
+            data.add(row)
+        } while (cursor.moveToNext())
     }
     var search by remember { mutableStateOf("") }
 
@@ -81,7 +103,12 @@ fun mainUI(modifier: Modifier = Modifier){
             Row {
                 Button(modifier = Modifier.weight(10f),
                     onClick = {
-
+                        val aux = AuxSQLite(context)
+                        val db = aux.writableDatabase
+                        val query = "INSERT INTO Producto (id, nombre, precio)" +
+                                "VALUES (null, 'Chetos', 20)"
+                        db.execSQL(query)
+                        db.close()
                 }) {
                     Text(text = "Añadir producto")
                 }
@@ -110,6 +137,6 @@ fun mainUI(modifier: Modifier = Modifier){
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun mainUIPreview() {
     mainUI ()
 }
